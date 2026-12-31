@@ -65,7 +65,10 @@
 </svg>
 <main>
   <header>
-    <img class="portrait" src="portrait.webp" width="1300" height="1639" fetchpriority="high" alt="Billy Mitchell smiling in headphones and a brown jacket, giving a peace sign">
+    <picture>
+      <source media="(max-width:640px)" srcset="portrait-wide.webp" width="1400" height="1513">
+      <img class="portrait" src="portrait.webp" width="1300" height="1639" fetchpriority="high" alt="Billy Mitchell smiling in headphones and a brown jacket, giving a peace sign">
+    </picture>
     <canvas aria-hidden="true"></canvas>
     <div class="identity">
       <h1>Billy Mitchell</h1>
