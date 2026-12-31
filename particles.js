@@ -3,9 +3,12 @@
 (() => {
   const header = document.querySelector('header');
   const canvas = header.querySelector('canvas');
-  const button = header.querySelector('button');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false });
+  // iOS has no Low Power Mode API, but it refuses to autoplay even a silent
+  // video while the mode is on. A tiny black clip tells us which state we're in.
+  const probe = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMpbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAZAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlN0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAGQAAAAAAABAAAAAAHLbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAEABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABdm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATZzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAoPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAz9AAAM/QAAAAYc3R0cwAAAAAAAAABAAAAAgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAApAAAAAJAAAAFHN0Y28AAAAAAAAAAQAAA1kAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMQAAAAhmcmVlAAACoW1kYXQAAAJ6BgX//3bcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MSBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49NSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAA5liIQE////D0UAASa/gAAAAAVBmiAS9Q==';
+  let lowPower = false;
   let paused = motion.matches;
   let visible = true, frame = 0, last = 0, time = 0;
   let x = 0, y = 0, tx = 0, ty = 0, impulse = 0, touch = 0;
@@ -136,12 +139,24 @@
     cancelAnimationFrame(frame);
     last = 0;
     frame = requestAnimationFrame(render);
-    button.classList.toggle('paused',paused);
-    button.title = paused ? 'Play animation' : 'Pause animation';
-    button.setAttribute('aria-label',button.title);
+  }
+  function settle() {
+    const next = motion.matches || lowPower;
+    if (next !== paused) { paused = next; refresh(); }
+  }
+  function checkPower() {
+    if (document.hidden || !matchMedia('(pointer: coarse)').matches) return;
+    const video = document.createElement('video');
+    video.muted = video.playsInline = true;
+    video.setAttribute('muted','');
+    video.setAttribute('playsinline','');
+    video.src = probe;
+    const done = low => { lowPower = low; video.removeAttribute('src'); video.load(); settle(); };
+    const attempt = video.play();
+    if (attempt) attempt.then(()=>done(false),error=>done(error.name==='NotAllowedError'));
   }
   function interact(e) {
-    if (paused || e.target.closest('a,button')) return;
+    if (paused || e.target.closest('a')) return;
     const rect = header.getBoundingClientRect();
     tx = 2*(e.clientX-rect.left)/rect.width-1;
     ty = 1-2*(e.clientY-rect.top)/rect.height;
@@ -152,25 +167,22 @@
     if (!gl) return;
     try {
       draw = createRenderer();
-      button.hidden = false;
       refresh();
+      checkPower();
     } catch (error) {
-      button.hidden = true;
       console.warn('Particle renderer unavailable',error);
     }
   }
-  button.addEventListener('click',()=>{ paused = !paused; refresh(); });
-  motion.addEventListener('change',()=>{ paused = motion.matches; refresh(); });
+  motion.addEventListener('change',settle);
   header.addEventListener('pointermove',interact,{passive:true});
   header.addEventListener('pointerdown',interact,{passive:true});
   header.addEventListener('pointerleave',()=>{ if (!touch) tx = ty = 0; });
-  document.addEventListener('visibilitychange',refresh);
+  document.addEventListener('visibilitychange',()=>{ refresh(); checkPower(); });
   new ResizeObserver(refresh).observe(header);
   new IntersectionObserver(([entry])=>{ visible = entry.isIntersecting; refresh(); }).observe(header);
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();
     draw = null;
-    button.hidden = true;
     cancelAnimationFrame(frame);
   });
   canvas.addEventListener('webglcontextrestored',init);
