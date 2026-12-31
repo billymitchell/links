@@ -23,8 +23,8 @@ header {
 }
 canvas { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none }
 .mast { position:absolute; top:clamp(22px,4vh,52px); left:8%; right:8%; display:flex; align-items:center; gap:16px }
-.mast span,h2 span { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase }
-.mast span { color:#c0dad1 }
+.place { position:absolute; right:8%; bottom:clamp(20px,3.6vh,40px); display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; text-shadow:0 1px 10px #0f1412 }
+.place svg { width:17px; height:17px }
 button { margin-left:auto; width:44px; height:44px; border-radius:50%; background:#0f141260; border:1px solid #ffffff42; color:white; cursor:pointer }
 button svg { display:block; margin:auto }
 button:not(.paused) .play,button.paused .pause { display:none }
@@ -33,9 +33,9 @@ button:not(.paused) .play,button.paused .pause { display:none }
   position:absolute; top:0; right:0; z-index:-2; width:min(100%,74vh); height:auto;
   -webkit-mask-image:linear-gradient(#000 60%,transparent 97%); mask-image:linear-gradient(#000 60%,transparent 97%);
 }
-h1 { margin:0 0 8px; font-size:clamp(40px,min(5.35vw,9vh),102px); line-height:1.06; font-weight:700; letter-spacing:-.065em }
-p { margin:0; font-size:clamp(16px,1.55vw,26px); color:#f3f8f6; letter-spacing:-.02em }
-nav { display:flex; margin:18px 0 0 -10px; gap:clamp(4px,.65vw,12px) }
+h1 { margin:0 0 8px; font-size:clamp(40px,min(5.35vw,9vh),102px); line-height:1.06; font-weight:700; letter-spacing:-.022em; margin-left:-.076em }
+p { margin:0; font-size:clamp(16px,1.55vw,26px); color:#f3f8f6; letter-spacing:-.01em; margin-left:-.088em }
+nav { display:flex; margin:18px 0 0 -12.5px; gap:clamp(4px,.65vw,12px) }
 a { color:inherit; text-decoration:none; display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:12px 0; gap:12px }
 nav a { width:44px; justify-content:center; border-radius:50% }
 nav a:hover,button:hover { background:#ffffff17; color:#92e4b1 }
@@ -43,11 +43,15 @@ nav a:hover,button:hover { background:#ffffff17; color:#92e4b1 }
 header :focus-visible { outline-color:#80b6dc }
  .directory { padding:clamp(28px,5vw,88px) clamp(22px,6vw,130px); width:100%; max-width:970px }
 section+section { margin-top:44px }
-h2 { margin:0; font-size:clamp(21px,2.2vw,36px); line-height:1.18; letter-spacing:-.045em; display:flex; align-items:baseline; gap:14px; padding-bottom:14px; border-bottom:2px solid }
-h2 span { color:var(--teal) }
-section a { border-bottom:1px solid #bdccc4; font-size:clamp(16px,1.3vw,22px); font-weight:600; letter-spacing:-.02em; overflow-wrap:anywhere }
-section a::after { content:"↗"; color:var(--teal); font-size:1.15em }
+h2 { margin:0; font-size:clamp(21px,2.2vw,36px); line-height:1.18; letter-spacing:-.03em; display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:2px solid }
+h2 svg { width:auto; height:.82em; color:var(--teal) }
+h2 span { margin-left:auto; color:#52635b; font-size:14px; font-weight:600; letter-spacing:0; white-space:nowrap }
+section a { border-bottom:1px solid #bdccc4; font-size:clamp(16px,1.3vw,22px); font-weight:600; letter-spacing:-.01em; overflow-wrap:anywhere; justify-content:flex-start; gap:14px }
+section a svg { flex:none; width:20px; height:20px; color:var(--teal) }
+section a svg.wide { width:27px; margin:0 -3.5px }
+section a .go { width:17px; height:17px; margin-left:auto; opacity:.7 }
 section a:hover { color:var(--teal); background:#e7eee1 }
+section a:hover .go { opacity:1 }
 @media(min-width:801px) and (min-aspect-ratio:7/4),(min-width:441px) and (max-width:800px) {
   /* panel is wider than the portrait: melt its left edge into the panel too */
   .portrait {
@@ -59,10 +63,10 @@ section a:hover { color:var(--teal); background:#e7eee1 }
   main { display:block }
   header { position:relative; height:clamp(500px,68svh,580px); min-height:500px }
   .mast { top:17px; left:6%; right:6%; gap:12px }
-  .mast span { font-size:10px }
-  .identity { left:6%; top:auto; bottom:20px }
+  .place { right:6%; bottom:14px; font-size:13px }
+  .identity { left:6%; top:auto; bottom:42px }
   .portrait { width:min(100%,440px) }
-  h1 { font-size:clamp(36px,12vw,60px); margin:0 0 4px }
+  h1 { font-size:clamp(36px,12vw,60px); margin:0 0 4px -.076em }
   nav { margin-top:7px }
   .directory { padding:32px 6% 54px }
 }
