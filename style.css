@@ -48,6 +48,13 @@ h2 span { color:var(--teal) }
 section a { border-bottom:1px solid #bdccc4; font-size:clamp(16px,1.3vw,22px); font-weight:600; letter-spacing:-.02em; overflow-wrap:anywhere }
 section a::after { content:"↗"; color:var(--teal); font-size:1.15em }
 section a:hover { color:var(--teal); background:#e7eee1 }
+@media(min-width:801px) and (min-aspect-ratio:7/4),(min-width:441px) and (max-width:800px) {
+  /* panel is wider than the portrait: melt its left edge into the panel too */
+  .portrait {
+    -webkit-mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%); -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%); mask-composite:intersect;
+  }
+}
 @media(max-width:800px) {
   main { display:block }
   header { position:relative; height:clamp(500px,68svh,580px); min-height:500px }
