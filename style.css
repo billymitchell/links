@@ -48,7 +48,7 @@ h2 svg { width:auto; height:.82em; color:var(--teal) }
 h2 span { margin-left:auto; color:#52635b; font-size:14px; font-weight:600; letter-spacing:0; white-space:nowrap }
 section a { border-bottom:1px solid #bdccc4; font-size:clamp(16px,1.3vw,22px); font-weight:600; letter-spacing:-.01em; overflow-wrap:anywhere; justify-content:flex-start; gap:14px }
 section a svg { flex:none; width:20px; height:20px; color:var(--teal) }
-section a svg.wide { width:27px; margin:0 -3.5px }
+section a svg.wide { width:28px; height:28px; margin:-4px }
 section a .go { width:17px; height:17px; margin-left:auto; opacity:.7 }
 section a:hover { color:var(--teal); background:#e7eee1 }
 section a:hover .go { opacity:1 }
