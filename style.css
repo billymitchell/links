@@ -5,63 +5,73 @@
   font-display: swap;
 }
 :root {
-  --ink:#0f1412;
-  --paper:#f2efe8;
+  color-scheme:dark;
+  --page:#090c0b;
+  --text:#f5f3ee;
+  --line:#ffffff4d;
+  --spill:16vw;  /* how far the colour and waves run past the photo panel */
   --col:64px;   /* shared icon column: logo tiles, link icons and the save button */
   --gap:16px;   /* icon column to text */
   --edge:20px;  /* shared right inset */
 }
 * { box-sizing:border-box }
-body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.4 Mulish,sans-serif }
+body { margin:0; color:var(--text); background:var(--page); font:16px/1.4 Mulish,sans-serif }
 main { display:grid; grid-template-columns:42% 1fr; align-items:start }
 header {
   position:sticky; top:0; height:100vh; height:100svh; min-height:550px;
-  color:#fff; overflow:hidden; isolation:isolate;
+  color:#fff; z-index:0; isolation:isolate; overflow:hidden; overflow:visible clip;
+}
+header::before {
+  content:""; z-index:-3;
   background:radial-gradient(circle at 88% 26%,#0a4a78a0,transparent 48%),
              radial-gradient(circle at 8% 34%,#0b5a3c90,transparent 46%),
              radial-gradient(ellipse at 8% 95%,#084330,transparent 53%),
-             radial-gradient(ellipse at 100% 100%,#093452,transparent 55%),var(--ink);
+             radial-gradient(ellipse at 100% 100%,#093452,transparent 55%),var(--page);
 }
-canvas { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none }
+header::before,canvas {
+  position:absolute; top:0; left:0; width:calc(100% + var(--spill)); height:100%; pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 58%,transparent); mask-image:linear-gradient(90deg,#000 58%,transparent);
+}
+canvas { z-index:-1 }
 .place { position:absolute; right:8%; bottom:clamp(20px,3.6vh,40px); display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; text-shadow:0 1px 10px #0f1412 }
 .place svg { width:17px; height:17px }
 .identity { position:absolute; left:8%; right:6%; top:57%; text-shadow:0 1px 18px #0f1412b0 }
 .portrait {
   position:absolute; top:0; right:0; z-index:-2; width:min(100%,70vh); height:auto;
-  -webkit-mask-image:linear-gradient(#000 60%,transparent 97%); mask-image:linear-gradient(#000 60%,transparent 97%);
+  -webkit-mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,#000 90%,transparent); -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,#000 90%,transparent); mask-composite:intersect;
 }
 h1 { margin:0 0 8px; font-size:clamp(40px,min(5.35vw,9vh),102px); line-height:1.06; font-weight:700; letter-spacing:-.022em; margin-left:-.076em }
 p { margin:0; font-size:clamp(16px,1.55vw,26px); color:#f3f8f6; letter-spacing:-.01em; margin-left:-.088em }
 nav { display:flex; margin:18px 0 0 -12.5px; gap:clamp(4px,.65vw,12px) }
 a { color:inherit; text-decoration:none; display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:12px 0; gap:12px }
 nav a { width:44px; justify-content:center; border-radius:50% }
-:focus-visible { outline:3px solid #0f1412; outline-offset:3px }
-header :focus-visible { outline-color:#fff }
- .directory { padding:clamp(28px,5vw,88px) clamp(22px,6vw,130px); width:100%; max-width:970px }
+:focus-visible { outline:3px solid #fff; outline-offset:3px }
+ .directory { position:relative; z-index:1; padding:clamp(28px,5vw,88px) clamp(22px,6vw,130px); width:100%; max-width:970px }
 .directory a { padding:0; gap:0 var(--gap); display:grid; grid-template-columns:var(--col) 1fr auto; align-items:center }
 .directory a svg { width:20px; height:20px; justify-self:center }
 .directory a svg:last-child:not(:first-child) { width:18px; height:18px; margin-right:var(--edge) }
-.save { min-height:var(--col); margin-bottom:28px; background:var(--ink); color:#fff; border:2px solid var(--ink); font-size:clamp(17px,1.4vw,23px); font-weight:700 }
+.save { min-height:var(--col); margin-bottom:28px; background:var(--text); color:var(--page); border:2px solid var(--text); font-size:clamp(17px,1.4vw,23px); font-weight:700 }
 .save svg:first-child { width:26px; height:26px }
-section { border:2px solid var(--ink) }
+section { border:2px solid var(--line); background:#090c0bb8 }
 section+section { margin-top:28px }
-h2 { margin:0; gap:0 var(--gap); display:grid; grid-template-columns:var(--col) 1fr auto; align-items:center; min-height:var(--col); border-bottom:2px solid; font-size:clamp(16px,1.45vw,24px); line-height:1.2; font-weight:700; letter-spacing:.045em; text-transform:uppercase }
-h2 i { align-self:stretch; display:grid; place-items:center; width:calc(var(--col) - 2px); background:var(--ink); color:#fff }
+h2 { margin:0; gap:0 var(--gap); display:grid; grid-template-columns:var(--col) 1fr auto; align-items:center; min-height:var(--col); border-bottom:2px solid var(--line); font-size:clamp(16px,1.45vw,24px); line-height:1.2; font-weight:700; letter-spacing:.045em; text-transform:uppercase }
+h2 i { align-self:stretch; display:grid; place-items:center; width:calc(var(--col) - 2px); background:var(--text); color:var(--page) }
 h2 svg { width:40px; height:40px }
 h2 span { margin-right:var(--edge); font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; white-space:nowrap }
 section a { min-height:50px; font-size:clamp(16px,1.3vw,22px); font-weight:600; letter-spacing:-.01em; overflow-wrap:anywhere }
-section a+a { border-top:1px solid #0f141233 }
+section a+a { border-top:1px solid #ffffff24 }
 .directory a svg.wide { width:32px; height:32px }
 @media(hover:hover) {
-  nav a:hover { background:#fff; color:var(--ink); text-shadow:none }
-  section a:hover { background:var(--ink); color:#fff }
-  .save:hover { background:transparent; color:var(--ink) }
+  nav a:hover { background:#fff; color:var(--page); text-shadow:none }
+  section a:hover { background:var(--text); color:var(--page) }
+  .save:hover { background:var(--page); color:var(--text) }
 }
 @media(min-width:641px) and (min-aspect-ratio:5/3) {
   /* panel is wider than the portrait: melt its left edge into the panel too */
   .portrait {
-    -webkit-mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%); -webkit-mask-composite:source-in;
-    mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%); mask-composite:intersect;
+    -webkit-mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%,#000 90%,transparent); -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(#000 60%,transparent 97%),linear-gradient(90deg,transparent,#000 26%,#000 90%,transparent); mask-composite:intersect;
   }
 }
 @media(max-width:640px) {
@@ -69,13 +79,19 @@ section a+a { border-top:1px solid #0f141233 }
   main { display:block }
   header { position:relative; height:max(clamp(500px,68svh,580px),78vw + 215px); min-height:500px }
   .place { right:6%; bottom:14px; font-size:13px }
+  header { overflow:hidden; overflow:clip visible }
+  header::before,canvas {
+    width:100%; height:calc(100% + 230px);
+    -webkit-mask-image:linear-gradient(#000 64%,transparent); mask-image:linear-gradient(#000 64%,transparent);
+  }
   .identity { left:6%; top:auto; bottom:42px }
-  .portrait { right:auto; left:50%; width:110%; max-width:none; transform:translateX(-50%) }
+  .portrait { -webkit-mask-image:linear-gradient(#000 60%,transparent 97%); mask-image:linear-gradient(#000 60%,transparent 97%); right:auto; left:50%; width:110%; max-width:none; transform:translateX(-50%) }
   h1 { font-size:clamp(36px,12vw,60px); margin:0 0 4px -.076em }
   nav { margin-top:7px }
   h2 { font-size:15px; letter-spacing:.025em }
   h2 svg { width:36px; height:36px }
   .save { margin-bottom:22px }
+  section { background:#090c0b8c }
   section+section { margin-top:22px }
   .directory { padding:24px 6% 54px }
 }

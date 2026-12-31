@@ -1,5 +1,5 @@
 // A field of particles on a folded, flowing surface. All coordinates are local
-// to the header. Keep the page usable even when WebGL is disabled.
+// to the canvas, which runs a little past the header. Keep the page usable even when WebGL is disabled.
 (() => {
   const header = document.querySelector('header');
   const canvas = header.querySelector('canvas');
@@ -92,7 +92,7 @@
     const scale = gl.getUniformLocation(program,'scale');
     let count = 0;
     return () => {
-      const w = header.clientWidth, h = header.clientHeight;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
       const ratio = Math.min(devicePixelRatio || 1,2);
       const width = Math.round(w*ratio), height = Math.round(h*ratio);
       if (!count || canvas.width !== width || canvas.height !== height) {
@@ -157,7 +157,7 @@
   }
   function interact(e) {
     if (paused || e.target.closest('a')) return;
-    const rect = header.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     tx = 2*(e.clientX-rect.left)/rect.width-1;
     ty = 1-2*(e.clientY-rect.top)/rect.height;
     touch = e.pointerType==='touch' ? performance.now() : 0;
@@ -178,8 +178,8 @@
   header.addEventListener('pointerdown',interact,{passive:true});
   header.addEventListener('pointerleave',()=>{ if (!touch) tx = ty = 0; });
   document.addEventListener('visibilitychange',()=>{ refresh(); checkPower(); });
-  new ResizeObserver(refresh).observe(header);
-  new IntersectionObserver(([entry])=>{ visible = entry.isIntersecting; refresh(); }).observe(header);
+  new ResizeObserver(refresh).observe(canvas);
+  new IntersectionObserver(([entry])=>{ visible = entry.isIntersecting; refresh(); }).observe(canvas);
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();
     draw = null;
